@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+*.swp
+
+# Generated vector/LaTeX artifacts intentionally not tracked in the review repository
+figures/*.pdf
+results/*.tex
+
+# Local manuscript/build files (never commit)
+*.aux
+*.out
+*.synctex.gz

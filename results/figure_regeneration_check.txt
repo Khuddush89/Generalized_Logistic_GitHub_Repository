@@ -1,0 +1,6 @@
+
+==========================================================================
+V10  figures
+==========================================================================
+  wrote figures/{drift,equilibria,order,trapping,trajectories,envelope}.{pdf,png}
+V10_return=True
