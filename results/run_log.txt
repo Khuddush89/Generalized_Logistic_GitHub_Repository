@@ -10,6 +10,8 @@ V1  closed forms for f', f'', rho, F_max, x_*
   [PASS] (b,g,d)=(0.3,1.5,4)   |f'-num|=2.0e-10 |f''-num|=3.6e-04 |Fmax-max f|=4.6e-15 x*=0.358239
   [PASS] (b,g,d)=(1,0.5,1)   |f'-num|=4.4e-11 |f''-num|=1.1e-04 |Fmax-max f|=6.9e-15 x*=1.000000
   [PASS] (b,g,d)=(0.5,1,5)   |f'-num|=1.7e-10 |f''-num|=1.7e-04 |Fmax-max f|=2.1e-13 x*=0.226428
+  [PASS] (b,g,d)=(0.5,0.125,2)   |f'-num|=1.1e-11 |f''-num|=4.2e-05 |Fmax-max f|=4.6e-16 x*=0.125235
+  [PASS] (b,g,d)=(0.5,0.25,2)   |f'-num|=4.6e-11 |f''-num|=4.7e-05 |Fmax-max f|=7.8e-15 x*=0.197531
 
 ==========================================================================
 V2  Lemma 3   power inequalities
@@ -50,6 +52,8 @@ V3  Lemmas 4 / 5   c1 xi^(1/d) <= 1-R_xi <= c2 xi^(1/d)  (and H_xi)
   [PASS] (b,g,d)=(0.8,0.5,3)   c1=0.6957 c2=3.5127 c3=1.6625 c4=2.8284
   [PASS] (b,g,d)=(1,0.5,1)   c1=1.3333 c2=4.5000 c3=1.0000 c4=2.8284
   [PASS] (b,g,d)=(0.5,1,5)   c1=1.0000 c2=1.2710 c3=0.9330 c4=1.0000
+  [PASS] (b,g,d)=(0.5,0.125,2)   c1=0.4682 c2=18.0000 c3=6.7272 c4=14.6721
+  [PASS] (b,g,d)=(0.5,0.25,2)   c1=0.5000 c2=8.0000 c3=3.3636 c4=6.7272
   [PASS] (b,g,d)=(1,1,1)   c1=1.0000 c2=2.0000 c3=0.5000 c4=1.0000
   [PASS] Example 7 constants  (beta,gamma,delta)=(1,1,1)   rho=0.5 c1=1.0 c2=2.0 (c2 is 2, not sqrt2)
   [PASS]   1-R_xi <= c2*xi holds but <= sqrt2*xi fails at xi=0.249   1-R_xi=0.468377, c2*xi=0.498000, sqrt2*xi=0.352139
@@ -318,6 +322,7 @@ V5b  Theorem 2   even delta, q = +xi : B blows up, sup|B-R| = infinity
   [PASS] even d=4 xi=0.0001 R0=1.0000   T_B=719.8919; B(719.8919)=8.639e+01 while R<=1; B-R=8.539e+01; remaining time to infinity =1.033078e-11 (so sup|B-R|=infinity and '0<=R-B' fails)
   [PASS]   tail bracketed by elementary bounds  (d=4 xi=0.0001)   tail=1.0330784917e-11 in [1.0290727733e-11,1.0342150821e-11]; leading term Y^(1-p)/(p-1)=1.0290727733e-11; quad err=1.6e-24
   [PASS]   (R-B)_+ <= R-L <= 1-R_xi  (d=4 xi=0.0001)   
+  [PASS] Example 3 fixed Y=1e8 tail (beta=1/2, gamma=1, delta=2)   leading term=6.6666666667e-13; tail=6.6666667467e-13 in [6.6666666667e-13,6.6666668000e-13]; upper/leading=1.000000020000
   [PASS] p=0.30<=1: H escapes without finite-time blow-up (b=0.1, g=0.1, d=2)   H(1e+04)=7.2059e+04 >= R0+xi*T=1.0090e+02; R(1e+04)=0.991066<=1; the blow-up integral over [1e6,1e9] alone is 3.882e+06, so T_H is not finite
   [PASS] p=0.80<=1: H escapes without finite-time blow-up (b=0.2, g=0.3, d=2)   H(1e+04)=3.0635e+16 >= R0+xi*T=1.0090e+02; R(1e+04)=0.998904<=1; the blow-up integral over [1e6,1e9] alone is 2.388e+02, so T_H is not finite
 
@@ -398,13 +403,11 @@ V9  measured exponent of  sup_t (R-L)  in xi  (should be 1/delta)
 ==========================================================================
 V10  figures
 ==========================================================================
-/home/claude/pkg/Blumberg_Ulam_Order/verify.py:1059: UserWarning: Attempting to set identical low and high ylims makes transformation singular; automatically expanding.
-  axO.set_ylim(Rxo - 0.05, Rxo - 0.05 + (8.0 - 0.82) * 0.0)
   wrote figures/{drift,equilibria,order,trapping,trajectories,envelope}.{pdf,png}
 
 ==========================================================================
 SUMMARY
 ==========================================================================
-  mode: full;  elapsed 125.1 s
+  mode: full;  elapsed 83.5 s
   all checks passed
   wrote results/verification_results.json

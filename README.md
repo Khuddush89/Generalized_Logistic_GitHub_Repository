@@ -30,6 +30,11 @@ The verification suite checks the closed-form quantities, power bounds, equilibr
 ├── requirements.txt
 ├── .gitignore
 ├── verify.py
+├── ao_constants_check.py
+├── checks/
+│   ├── audit_claims_check.py
+│   ├── lemma2.py
+│   └── remark4_check.py
 ├── figures/
 │   ├── drift.png
 │   ├── envelope.png
@@ -44,11 +49,20 @@ The verification suite checks the closed-form quantities, power bounds, equilibr
     └── verification_results.json
 ```
 
-`verify.py` is the complete numerical validation script. The six tracked PNG files are the repository copies of all generated figures. `verification_results.json` contains the computed quantities in machine-readable form. `run_log.txt` records the completed full verification run. `figure_regeneration_check.txt` records a separate post-cleanup regeneration of all six figures with the corrected plotting code and no Matplotlib warning. `MANIFEST.sha256` provides checksums for the distributed repository files.
+`verify.py` is the complete numerical validation script. `ao_constants_check.py` compares, for δ = 1, the lower bound (1-ρ)/F_max on any HUS constant with the explicit Anderson–Onitsuka constant on a finite parameter grid (a sampled consistency check). The scripts in `checks/` are independent checks made for the revision: `lemma2.py` (symbolic identities and random-parameter sign test for the inflection-point lemma), `remark4_check.py` (the two-sided bound below capacity for odd δ) and `audit_claims_check.py` (numerical checks of constants and identities quoted in the manuscript). Run each with `python <script>` from its folder. The six tracked PNG files are the repository copies of all generated figures. `verification_results.json` contains the computed quantities in machine-readable form. `run_log.txt` records the completed full verification run. `figure_regeneration_check.txt` records a separate post-cleanup regeneration of all six figures with the corrected plotting code and no Matplotlib warning. `MANIFEST.sha256` provides checksums for the distributed repository files.
 
 The full-run log was produced by the numerically identical script immediately before the repository cleanup. The cleanup removed only one redundant `set_ylim` call in V10 that created a zero-height axis and emitted a Matplotlib warning; it did not alter any model equation, parameter, numerical check, pass/fail result, or JSON quantity. V10 was rerun after that one-line cleanup, and `results/figure_regeneration_check.txt` confirms warning-free figure generation.
 
 A full run also generates vector PDF copies of the figures and two LaTeX table snippets locally. Those generated `.pdf` and `.tex` files are deliberately excluded from this peer-review GitHub package and are covered by `.gitignore`.
+
+## Revision note (December 2026)
+
+This revision updates `verify.py` for the resubmitted manuscript:
+the inflection-point routine now handles β+δγ ≤ 1 (including the linear case A = 0) with a numerically stable root formula and two added test cases;
+the Example 3 tail is additionally evaluated at the fixed Y = 10^8 used in the manuscript, because the last accepted ODE state near blow-up varies slightly between SciPy builds;
+the figure labels use t* for the finite-horizon time.
+`results/run_log.txt` and `results/verification_results.json` come from a full run of the revised script (345 checks, all passed).
+The tracked PNG files are those of the initial upload; a full run of `verify.py` regenerates the revised figures locally.
 
 ## Data and code availability
 
@@ -100,7 +114,7 @@ The suite contains the following verification blocks:
 - **V3:** two-sided equilibrium-displacement bounds near the carrying level.
 - **V4:** the order-barrier computation.
 - **V5:** trapping and one-sided estimates, including the odd-δ fixed-class case.
-- **V5b:** regression test for the even-δ obstruction.
+- **V5b:** regression test for the even-δ obstruction, including the Example 3 tail bracket evaluated at the fixed, solver-independent truncation point Y = 10^8 (stored as `example3_fixed_Y_tail` in the JSON).
 - **V6:** monotone-gap and sign checks.
 - **V7:** the finite-horizon estimate and associated numerical table.
 - **V8:** finite-time blow-up and its bounds for even δ.
