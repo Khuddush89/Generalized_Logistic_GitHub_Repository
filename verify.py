@@ -90,11 +90,16 @@ class Model:
         self.A = self.p * (self.p - 1.0)
         self.B = -2.0 * b * (self.p - 1.0) + d * g * (1.0 - g)
         self.C = b * (b - 1.0)
-        if self.A > 0:
-            u = (-self.B + np.sqrt(self.B ** 2 - 4.0 * self.A * self.C)) / (2.0 * self.A)
-            u = max(u, 0.0)
-        else:                                    # p <= 1: not used in the paper
-            u = 0.0
+        if d == 1:
+            u = 1.0  # boundary marker; Lemma 2 concerns d >= 2
+        elif self.A == 0:
+            u = -self.C / self.B
+        else:
+            disc = np.sqrt(self.B ** 2 - 4 * self.A * self.C)
+            if self.B > 0:
+                u = -2 * self.C / (self.B + disc)
+            else:
+                u = (disc - self.B) / (2 * self.A)
         self.ustar = u
         self.xstar = u ** (1.0 / g) if u > 0 else 0.0
 
@@ -190,7 +195,7 @@ def v1():
     banner("V1  closed forms for f', f'', rho, F_max, x_*")
     ok = True
     for (b, g, d) in [(0.5, 1, 2), (0.5, 1, 3), (1, 1, 2), (0.5, 2, 2),
-                      (0.8, 0.5, 3), (0.3, 1.5, 4), (1, 0.5, 1), (0.5, 1, 5)]:
+                      (0.8, 0.5, 3), (0.3, 1.5, 4), (1, 0.5, 1), (0.5, 1, 5), (0.5, 0.125, 2), (0.5, 0.25, 2)]:
         M = Model(b, g, d)
         xs = np.linspace(0.05, 0.95, 91)
         h = 1e-6
@@ -204,6 +209,7 @@ def v1():
         # x_* really separates concave from convex on (0,1)  [delta >= 2]
         sgn_ok = True
         if M.delta >= 2:
+            sgn_ok &= M.rho < M.xstar < 1
             if M.xstar > 1e-6:
                 sgn_ok &= M.fpp(0.5 * M.xstar) < 0
             sgn_ok &= M.fpp(0.5 * (M.xstar + 1.0)) > 0
@@ -245,7 +251,7 @@ def v3():
     ok = True
     rows = []
     for (b, g, d) in [(0.5, 1, 2), (0.5, 1, 3), (0.5, 2, 2), (1, 1, 2),
-                      (0.3, 1.5, 4), (0.8, 0.5, 3), (1, 0.5, 1), (0.5, 1, 5),
+                      (0.3, 1.5, 4), (0.8, 0.5, 3), (1, 0.5, 1), (0.5, 1, 5), (0.5, 0.125, 2), (0.5, 0.25, 2),
                       (1, 1, 1)]:
         M = Model(b, g, d)
         good = True
@@ -481,6 +487,24 @@ def v5b():
                 ok &= check(f"  (R-B)_+ <= R-L <= 1-R_xi  (d={d} xi={xi:g})",
                             np.all(pos <= (R.sol(tg)[0] - L.sol(tg)[0]) + 1e-12)
                             and np.all(pos <= (1 - Rx) + 1e-9))
+    # Example 3 uses the fixed, solver-independent truncation point Y = 1e8
+    # (the last accepted solver state y_end above varies between SciPy builds).
+    M = Model(0.5, 1, 2)
+    xi, Y = 1e-2, 1.0e8
+    tailY, tailY_err = tail_to_infinity(M, Y, xi)
+    lead = Y ** (1.0 - M.p) / (M.p - 1.0)                # (2/3) 1e-12
+    loY = lead / (1.0 + xi * Y ** (-M.p))
+    hiY = lead / (1.0 - Y ** (-M.gamma)) ** M.delta
+    REPORT["example3_fixed_Y_tail"] = dict(
+        beta=0.5, gamma=1, delta=2, xi=xi, Y=Y, tail=tailY,
+        tail_quad_abserr=tailY_err, leading_term=lead, lower_bound=loY,
+        upper_bound=hiY, upper_over_leading=hiY / lead)
+    ok &= check("Example 3 fixed Y=1e8 tail (beta=1/2, gamma=1, delta=2)",
+                abs(lead - (2.0 / 3.0) * 1e-12) <= 1e-24
+                and abs(hiY / lead - (1.0 - 1e-8) ** -2) <= 1e-14
+                and loY * (1 - 1e-12) <= tailY <= hiY * (1 + 1e-12),
+                f"leading term={lead:.10e}; tail={tailY:.10e} in "
+                f"[{loY:.10e},{hiY:.10e}]; upper/leading={hiY/lead:.12f}")
     # Remark 2: when p <= 1 there is no finite-time blow-up, yet the
     # obstruction survives because H still escapes, in infinite time.
     slow = []
@@ -649,7 +673,7 @@ def v7():
                  "$\\mathcal{H}-\\mathcal{R}$ & $|\\mathcal{B}_{\\mathrm{osc}}-\\mathcal{R}|$ & "
                  "$E(t)$\\\\\n\\midrule\n")
         for row in rows:
-            lab = (r"$\tau^\ast\approx%.5f$" % ts if abs(row["t"] - ts) < 1e-12
+            lab = (r"$t^\ast\approx%.5f$" % ts if abs(row["t"] - ts) < 1e-12
                    else "$%.1f$" % row["t"])
             fh.write(f"{lab} & ${row['R']:.5f}$ & ${row['L']:.5f}$ & ${row['H']:.5f}$ & "
                      f"${row['B']:.5f}$ & ${row['RmL']:.5f}$ & ${row['HmR']:.5f}$ & "
@@ -980,7 +1004,7 @@ def v10():
     ax1.text(0.015, Rmax - 0.022, r"$R_{\max}$", color=GREY, fontsize=10)
     ax1.set_xlim(0, ts); ax1.set_ylim(0.175, 0.635)
     ax1.set_xlabel("$t$"); ax1.set_ylabel("state")
-    ax1.set_title(r"(a) confinement on $[0,\tau^{\ast}]$, $\xi=0.05$")
+    ax1.set_title(r"(a) confinement on $[0,t^{\ast}]$, $\xi=0.05$")
     ax1.legend(loc="lower right", fontsize=8.4)
     finish(ax1)
 
