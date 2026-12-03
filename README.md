@@ -62,7 +62,7 @@ the inflection-point routine now handles β+δγ ≤ 1 (including the linear cas
 the Example 3 tail is additionally evaluated at the fixed Y = 10^8 used in the manuscript, because the last accepted ODE state near blow-up varies slightly between SciPy builds;
 the figure labels use t* for the finite-horizon time.
 `results/run_log.txt` and `results/verification_results.json` come from a full run of the revised script (345 checks, all passed).
-The tracked PNG files are those of the initial upload; a full run of `verify.py` regenerates the revised figures locally.
+The tracked PNG files are the revised figures that replace the initial upload; a full run of `verify.py` regenerates them locally.
 
 ## Data and code availability
 
